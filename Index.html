@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>فرقة هاشم - نموذج الحجز</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+/* ─── Dark Gold Theme (matches first JSX design) ─── */
+:root {
+–gold:#d4a843;
+–gold-dim:rgba(212,168,67,.18);
+–gold-border:rgba(212,168,67,.35);
+–dark-bg:#1a1610;
+–card-bg:#252018;
+–input-bg:#1e1a14;
+–text:#f0e6d3;
+–muted:#9a8e7a;
+–line:#3d3528;
+–error:#e06060;
+}
+
+body {
+font-family:‘Segoe UI’,Tahoma,Geneva,Verdana,sans-serif;
+background:var(–dark-bg);
+min-height:100vh;
+color:var(–text);
+padding:24px 14px;
+}
+
+.container { max-width:620px; margin:0 auto; }
+
+/* ── Lang switcher ── */
+.language-switcher {
+position:fixed; top:16px; left:16px;
+background:var(–card-bg);
+border:1px solid var(–line);
+border-radius:50px;
+padding:6px 10px;
+display:flex; gap:8px; align-items:center;
+z-index:1000;
+box-shadow:0 4px 14px rgba(0,0,0,.35);
+}
+.lang-btn {
+background:transparent;
+border:2px solid var(–line);
+padding:7px 18px;
+border-radius:25px;
+cursor:pointer;
+font-weight:bold;
+color:var(–muted);
+font-size:.92em;
+transition:all .25s;
+}
+.lang-btn.active {
+background:var(–gold);
+color:#1a1610;
+border-color:var(–gold);
+}
+.lang-btn:hover:not(.active) { border-color:var(–gold); color:var(–gold); }
+
+/* ── Header ── */
+header {
+background:var(–card-bg);
+border:1px solid var(–gold-border);
+border-radius:18px;
+padding:28px 24px 24px;
+text-align:center;
+margin-top:44px;
+margin-bottom:22px;
+box-shadow:0 6px 28px rgba(212,168,67,.12);
+position:relative;overflow:hidden;
+}
+header::before {
+content:’’;position:absolute;top:0;left:0;right:0;height:3px;
+background:linear-gradient(90deg,transparent,var(–gold),transparent);
+}
+header h1 { color:var(–gold); font-size:1.9em; margin-top:4px; }
+header .subtitle { color:var(–muted); font-size:1em; margin-top:6px; }
+
+/* ── Card ── */
+.card {
+background:var(–card-bg);
+border:1px solid var(–line);
+border-radius:16px;
+padding:28px 22px 30px;
+}
+
+/* ── Section heading ── */
+.sec-head {
+color:var(–gold);
+font-size:1.05em;
+font-weight:700;
+border-bottom:1px solid var(–line);
+padding-bottom:8px;
+margin-bottom:18px;
+text-align:right;
+}
+.sec-head + .sec-head { margin-top:26px; }
+
+/* ── Form groups ── */
+.form-group { margin-bottom:18px; }
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+
+label {
+display:block;
+color:var(–muted);
+font-size:.88em;
+font-weight:600;
+margin-bottom:5px;
+text-align:right;
+}
+
+input, select, textarea {
+width:100%;
+padding:11px 14px;
+background:var(–input-bg);
+border:1px solid var(–line);
+border-radius:8px;
+color:var(–text);
+font-size:.95em;
+font-family:inherit;
+outline:none;
+transition:border-color .2s;
+text-align:right;
+}
+input:focus, select:focus, textarea:focus { border-color:var(–gold); }
+textarea { resize:vertical; min-height:80px; }
+
+select option { background:var(–card-bg); color:var(–text); }
+input::placeholder, textarea::placeholder { color:#6b6055; }
+
+/* date / time pickers */
+input[type=“date”]::-webkit-calendar-picker-indicator,
+input[type=“time”]::-webkit-calendar-picker-indicator {
+filter:invert(.7); cursor:pointer;
+}
+
+/* ── Errors ── */
+.err { color:var(–error); font-size:.82em; margin-top:4px; display:none; text-align:right; }
+.err.show { display:block; }
+input.error, select.error { border-color:var(–error)!important; }
+
+/* ── Military checkbox ── */
+.mil-box {
+display:flex; align-items:flex-start; gap:12px;
+cursor:pointer;
+background:transparent;
+border:1px solid var(–line);
+border-radius:10px;
+padding:11px 14px;
+transition:all .2s;
+}
+.mil-box:hover { border-color:var(–gold-border); }
+.mil-box.checked { border-color:var(–gold); background:var(–gold-dim); }
+.mil-check {
+width:20px; height:20px; flex-shrink:0;
+border-radius:5px;
+border:2px solid #5a5040;
+background:transparent;
+display:flex; align-items:center; justify-content:center;
+transition:all .2s; margin-top:2px;
+}
+.mil-box.checked .mil-check { border-color:var(–gold); background:var(–gold); }
+.mil-check span { color:#1a1610; font-size:13px; font-weight:700; display:none; }
+.mil-box.checked .mil-check span { display:block; }
+.mil-text { text-align:right; }
+.mil-text .mil-title { font-size:.95em; color:var(–text); }
+.mil-text .mil-sub { font-size:.8em; color:var(–muted); margin-top:2px; }
+.mil-box.checked .mil-text .mil-sub { color:#e8b84b; }
+
+/* ── Payment section ── */
+.pay-section {
+background:var(–gold-dim);
+border:1px solid var(–gold-border);
+border-radius:14px;
+padding:20px 18px;
+margin-top:22px;
+}
+.pay-warn {
+background:rgba(212,168,67,.1);
+border:1px solid var(–gold-border);
+border-radius:9px;
+padding:9px 13px;
+margin-bottom:16px;
+color:var(–gold);
+font-size:.88em;
+font-weight:600;
+text-align:right;
+}
+
+.pay-methods { display:flex; gap:10px; margin-bottom:4px; }
+.pay-btn {
+flex:1;
+background:var(–input-bg);
+border:2px solid var(–line);
+border-radius:10px;
+padding:12px 6px;
+cursor:pointer;
+text-align:center;
+transition:all .2s;
+display:flex; flex-direction:column; align-items:center; gap:4px;
+}
+.pay-btn:hover { border-color:var(–gold-border); }
+.pay-btn.active { border-color:var(–gold); background:var(–gold-dim); }
+.pay-btn .pay-icon { font-size:1.6em; }
+.pay-btn .pay-name { font-size:.82em; font-weight:600; color:var(–text); }
+.pay-btn.active .pay-name { color:var(–gold); }
+
+/* payment detail card */
+.pay-detail {
+display:none;
+background:var(–input-bg);
+border:1px solid var(–gold-border);
+border-radius:11px;
+padding:14px 16px;
+margin-top:12px;
+animation:fadeSlide .25s ease;
+}
+.pay-detail.show { display:block; }
+@keyframes fadeSlide {
+from { opacity:0; transform:translateY(-5px); }
+to   { opacity:1; transform:translateY(0); }
+}
+.pay-detail .pd-head { color:var(–gold); font-size:.88em; font-weight:700; margin-bottom:8px; }
+.pay-detail .pd-row {
+color:var(–text); font-size:.92em;
+padding:5px 0;
+border-bottom:1px solid var(–line);
+display:flex; justify-content:flex-end; gap:6px;
+}
+.pay-detail .pd-row:last-of-type { border-bottom:none; }
+.pay-detail .pd-row .val { direction:ltr; display:inline-block; }
+
+.copy-btn {
+background:var(–gold);
+color:#1a1610;
+border:none;
+padding:6px 13px;
+border-radius:5px;
+font-size:.8em;
+font-weight:700;
+cursor:pointer;
+margin-top:8px;
+transition:opacity .2s;
+}
+.copy-btn:hover { opacity:.8; }
+
+/* ── Submit btn ── */
+.submit-btn {
+width:100%;
+margin-top:24px;
+padding:15px;
+background:linear-gradient(135deg,var(–gold),#c49530);
+border:none;
+border-radius:12px;
+color:#1a1610;
+font-size:1.1em;
+font-weight:700;
+cursor:pointer;
+box-shadow:0 4px 18px rgba(212,168,67,.3);
+transition:transform .2s;
+letter-spacing:.4px;
+}
+.submit-btn:hover { transform:translateY(-2px); }
+
+/* ── Success overlay ── */
+.overlay {
+display:none;
+position:fixed; inset:0;
+background:rgba(0,0,0,.65);
+z-index:2000;
+justify-content:center; align-items:center;
+padding:20px;
+}
+.overlay.show { display:flex; }
+.overlay-card {
+background:var(–card-bg);
+border:1px solid var(–gold-border);
+border-radius:20px;
+padding:48px 34px 36px;
+max-width:440px; width:100%;
+text-align:center;
+box-shadow:0 20px 60px rgba(0,0,0,.4);
+animation:popIn .3s cubic-bezier(.18,.89,.32,1.28);
+}
+@keyframes popIn {
+from { transform:scale(.88); opacity:0; }
+to   { transform:scale(1);   opacity:1; }
+}
+.overlay-card .ov-icon { font-size:52px; margin-bottom:14px; }
+.overlay-card h3 { color:var(–gold); font-size:1.6em; margin-bottom:10px; }
+.overlay-card p { color:var(–muted); font-size:.95em; line-height:1.6; margin-bottom:6px; }
+.overlay-card .ov-highlight { color:var(–gold); font-weight:700; font-size:1em; }
+.overlay-card .ov-btn {
+margin-top:22px;
+background:var(–gold);
+border:none; border-radius:10px;
+color:#1a1610; font-weight:700; font-size:1em;
+padding:11px 32px; cursor:pointer;
+transition:opacity .2s;
+}
+.overlay-card .ov-btn:hover { opacity:.85; }
+
+/* ── Footer ── */
+footer {
+margin-top:32px;
+border-top:1px solid var(–line);
+padding-top:18px;
+text-align:center;
+}
+footer .ft-row { color:var(–muted); font-size:.85em; line-height:2; }
+footer .ft-copy { color:#5a5040; font-size:.78em; margin-top:8px; }
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width:6px; }
+::-webkit-scrollbar-track { background:var(–dark-bg); }
+::-webkit-scrollbar-thumb { background:var(–line); border-radius:3px; }
+
+@media(max-width:580px){
+.form-row { grid-template-columns:1fr; }
+.pay-methods .pay-btn .pay-name { font-size:.75em; }
+}
+</style>
+
+</head>
+<body>
+<div class="container">
+
+<!-- Lang -->
+
+<div class="language-switcher">
+  <button class="lang-btn active" onclick="switchLang('ar')" id="arBtn">عربي</button>
+  <button class="lang-btn"        onclick="switchLang('en')" id="enBtn">English</button>
+</div>
+
+<!-- Header -->
+
+<header>
+  <div style="font-size:28px;">🎵</div>
+  <h1 id="mainTitle">فرقة هاشم</h1>
+  <p class="subtitle" id="mainSubtitle">نموذج الحجز الرسمي</p>
+</header>
+
+<!-- Form card -->
+
+<div class="card">
+
+  <!-- 1. Customer -->
+
+  <div class="sec-head" id="secCustomer">👤 معلومات العميل</div>
+
+  <div class="form-group">
+    <label id="nameLabel">اسم العريس / العروسة *</label>
+    <input type="text" id="name" placeholder="الاسم الكامل">
+    <div class="err" id="nameErr"></div>
+  </div>
+  <div class="form-group">
+    <label id="phoneLabel">رقم الهاتف *</label>
+    <input type="tel" id="phone" placeholder="01xxxxxxxxx">
+    <div class="err" id="phoneErr"></div>
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <label id="emailLabel">البريد الإلكتروني (اختياري)</label>
+      <input type="email" id="email" placeholder="example@email.com">
+    </div>
+    <div class="form-group">
+      <label id="whatsappLabel">رقم واتساب (اختياري)</label>
+      <input type="tel" id="whatsapp" placeholder="01xxxxxxxxx">
+    </div>
+  </div>
+
+  <!-- 2. Event -->
+
+  <div class="sec-head" style="margin-top:26px;" id="secEvent">🎶 تفاصيل الحفل</div>
+
+  <div class="form-group">
+    <label id="serviceLabel">اختر الفقرة *</label>
+    <select id="service" onchange="updatePrice()">
+      <option value="" id="servicePlaceholder">-- اختر الفقرة --</option>
+      <optgroup label="دبكة هاشم اللبناني" id="dabkeGroup">
+        <option value="دبكة 6 أفراد"  data-price="8000">6 أفراد - 8,000 جنيه</option>
+        <option value="دبكة 8 أفراد"  data-price="9000">8 أفراد - 9,000 جنيه</option>
+        <option value="دبكة 10 أفراد" data-price="10000">10 أفراد - 10,000 جنيه</option>
+        <option value="دبكة 12 فرد"   data-price="15000">12 فرد - 15,000 جنيه</option>
+      </optgroup>
+      <optgroup label="زفة هاشم المصرية" id="zaffaGroup">
+        <option value="زفة 12-14 فرد" data-price="8500">12-14 فرد - 8,500 جنيه</option>
+        <option value="زفة 16 فرد"    data-price="9500">16 فرد - 9,500 جنيه</option>
+        <option value="زفة 18-20 فرد" data-price="10500">18-20 فرد - 10,500 جنيه</option>
+      </optgroup>
+      <optgroup label="طبلة شو" id="tablaGroup">
+        <option value="طبلة شو - Fi Yassin Salam" data-price="8000">Fi Yassin Salam - 8,000 جنيه</option>
+        <option value="طبلة شو - Bouda"           data-price="6500">Bouda - 6,500 جنيه</option>
+        <option value="طبلة شو - Mafia"           data-price="4000">Mafia - 4,000 جنيه</option>
+      </optgroup>
+      <optgroup label="الباكدج الكامل - زفة ودبكة" id="packageGroup">
+        <option value="باكدج: 6 دبكة + 14 زفة"  data-price="15000">6 دبكة + 14 زفة - 15,000 جنيه</option>
+        <option value="باكدج: 8 دبكة + 16 زفة"  data-price="20000">8 دبكة + 16 زفة - 20,000 جنيه</option>
+        <option value="باكدج: 10 دبكة + 20 زفة" data-price="25000">10 دبكة + 20 زفة - 25,000 جنيه</option>
+      </optgroup>
+    </select>
+    <div class="err" id="serviceErr"></div>
+    <!-- price box -->
+    <div id="priceBox" style="display:none;margin-top:12px;background:rgba(212,168,67,.1);border:1px solid var(--gold-border);border-radius:9px;padding:11px 14px;text-align:right;">
+      <strong style="color:var(--gold);"><span id="totalPriceLabel">السعر الإجمالي:</span> <span id="totalPrice">0</span></strong>
+      <div id="milFeeNote" style="margin-top:4px;font-size:.82em;color:var(--muted);"></div>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-group">
+      <label id="dateLabel">تاريخ الحفل *</label>
+      <input type="date" id="date">
+      <div class="err" id="dateErr"></div>
+    </div>
+    <div class="form-group">
+      <label id="timeLabel">وقت البداية *</label>
+      <input type="time" id="time">
+      <div class="err" id="timeErr"></div>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label id="locationLabel">مكان الحفل *</label>
+    <input type="text" id="location" placeholder="اسم القاعة / الفندق والمدينة">
+    <div class="err" id="locationErr"></div>
+  </div>
+
+  <div class="form-group">
+    <label id="addressLabel">العنوان التفصيلي</label>
+    <textarea id="address" rows="2" placeholder="الشارع، الحي، المعالم القريبة..."></textarea>
+  </div>
+
+  <!-- Military checkbox -->
+
+  <div class="form-group">
+    <div class="mil-box" id="milBox" onclick="toggleMil()">
+      <div class="mil-check"><span>✓</span></div>
+      <div class="mil-text">
+        <div class="mil-title" id="milTitle">هل الحفل في دار تابع للقوات المسلحة؟</div>
+        <div class="mil-sub"  id="milSub">حدد إذا كان الحفل في دار القوات المسلحة</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-group">
+      <label id="guestsLabel">عدد الضيوف المتوقع</label>
+      <input type="number" id="guests" min="50" placeholder="مثال: 200">
+    </div>
+    <div class="form-group">
+      <label id="durationLabel">المدة المتوقعة للفقرة</label>
+      <select id="duration">
+        <option value="20-30" id="dur1">20-30 دقيقة</option>
+        <option value="30-45" id="dur2">30-45 دقيقة</option>
+        <option value="45-60" id="dur3">45-60 دقيقة</option>
+        <option value="60+"   id="dur4">أكثر من ساعة</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label id="notesLabel">ملاحظات إضافية</label>
+    <textarea id="notes" placeholder="أي طلبات خاصة أو تفاصيل..."></textarea>
+  </div>
+
+  <!-- 3. Payment -->
+
+  <div class="pay-section">
+    <div class="sec-head" style="margin-bottom:14px;" id="secPay">💰 طريقة الدفع والعربون</div>
+
+```
+<div class="pay-warn" id="payWarn">⚠️ مطلوب دفع عربون 50% لتأكيد الحجز</div>
+
+<!-- deposit badge -->
+<div style="background:linear-gradient(135deg,var(--gold),#c49530);border-radius:10px;padding:14px;text-align:center;margin-bottom:16px;">
+  <div style="font-size:.88em;color:#1a1610;font-weight:600;" id="depositLabel">مطلوب دفع عربون 50% لتأكيد الحجز</div>
+  <div style="font-size:1.7em;font-weight:700;color:#1a1610;margin-top:4px;" id="depositAmount">يتم حسابه بعد اختيار الخدمة</div>
+</div>
+
+<label id="payLabel" style="margin-bottom:10px;">اختر طريقة الدفع *</label>
+<div class="pay-methods">
+  <div class="pay-btn" id="btnInstapay" onclick="selectPay('instapay')">
+    <span class="pay-icon">💳</span>
+    <span class="pay-name">InstaPay</span>
+  </div>
+  <div class="pay-btn" id="btnVodafone" onclick="selectPay('vodafone')">
+    <span class="pay-icon">📱</span>
+    <span class="pay-name">Vodafone Cash</span>
+  </div>
+  <div class="pay-btn" id="btnCib" onclick="selectPay('cib')">
+    <span class="pay-icon">🏦</span>
+    <span class="pay-name">CIB Bank</span>
+  </div>
+</div>
+<div class="err" id="payErr" style="text-align:center;"></div>
+
+<!-- InstaPay detail -->
+<div class="pay-detail" id="detInstapay">
+  <div class="pd-head" id="pdInstapay">💳 تفاصيل InstaPay (حساب وليس محفظة)</div>
+  <div class="pd-row"><span>اسم الحساب:</span><span class="val" style="font-weight:600;">Farah Alaa El-Din</span></div>
+  <div class="pd-row"><span>رقم الهاتف:</span><span class="val">01002230449</span></div>
+  <div class="pd-row"><span>البريد:</span><span class="val" style="font-size:.88em;">SallamReservation@instapay.com</span></div>
+  <button class="copy-btn" onclick="cp('01002230449')">نسخ الرقم</button>
+  <button class="copy-btn" style="margin-right:6px;" onclick="cp('SallamReservation@instapay.com')">نسخ البريد</button>
+</div>
+
+<!-- Vodafone detail -->
+<div class="pay-detail" id="detVodafone">
+  <div class="pd-head" id="pdVodafone">📱 تفاصيل Vodafone Cash</div>
+  <div class="pd-row"><span>رقم المحفظة:</span><span class="val">01030426267</span></div>
+  <button class="copy-btn" onclick="cp('01030426267')">نسخ الرقم</button>
+</div>
+
+<!-- CIB detail -->
+<div class="pay-detail" id="detCib">
+  <div class="pd-head" id="pdCib">🏦 تفاصيل CIB Bank</div>
+  <div class="pd-row"><span>رقم الحساب:</span><span class="val">100044811949</span></div>
+  <button class="copy-btn" onclick="cp('100044811949')">نسخ رقم الحساب</button>
+</div>
+
+<div class="form-group" style="margin-top:18px;">
+  <label id="proofLabel">هل تم دفع العربون؟</label>
+  <select id="proof">
+    <option value=""         id="proofP">-- اختر --</option>
+    <option value="نعم، تم الدفع"  id="proofY">نعم، تم الدفع</option>
+    <option value="سأقوم بالدفع قريباً" id="proofN">سأقوم بالدفع قريباً</option>
+  </select>
+</div>
+<div class="form-group">
+  <label id="refLabel">رقم العملية أو المرجع (إن وجد)</label>
+  <input type="text" id="txRef" placeholder="رقم العملية من البنك أو المحفظة">
+</div>
+```
+
+  </div>
+
+  <!-- Submit -->
+
+<button class="submit-btn" id="submitBtn" onclick="submitForm()">📤 إرسال طلب الحجز</button>
+
+</div><!-- /card -->
+
+<!-- Footer -->
+
+<footer>
+  <div class="ft-row">
+    <div>📞 01060794082</div>
+    <div>📞 01067773367</div>
+    <div>📞 01113906620</div>
+    <div style="margin-top:6px;">📧 hashemreservation@gmail.com</div>
+    <div id="ftHours" style="margin-top:4px;">⏰ متاحون من السبت إلى الخميس: 10 صباحاً – 8 مساءً</div>
+  </div>
+  <div class="ft-copy" id="ftCopy">© 2026 جميع الحقوق محفوظة – فرقة هاشم</div>
+</footer>
+
+</div><!-- /container -->
+
+<!-- Success overlay -->
+
+<div class="overlay" id="overlay">
+  <div class="overlay-card">
+    <div class="ov-icon">📧</div>
+    <h3 id="ovTitle">تقريباً!</h3>
+    <p id="ovText1">فتحت نافذة إيميل جديدة بكل التفاصيل جاهزة</p>
+    <p class="ov-highlight" id="ovText2">كل اللي تعمله هو تضغط "Send" 👆</p>
+    <p id="ovText3">الرسالة هتوصل على Usamaatiia1@gmail.com</p>
+    <button class="ov-btn" id="ovBtn" onclick="closeOverlay()">حجز جديد</button>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════
+// i18n
+// ════════════════════════════════════════════════
+let lang = 'ar';
+let milChecked = false;
+let activePay = null; // 'instapay' | 'vodafone' | 'cib'
+
+const i = {
+ar:{
+  mainTitle:'فرقة هاشم',
+  mainSubtitle:'نموذج الحجز الرسمي',
+  secCustomer:'👤 معلومات العميل',
+  nameLabel:'اسم العريس / العروسة *',
+  phoneLabel:'رقم الهاتف *',
+  emailLabel:'البريد الإلكتروني (اختياري)',
+  whatsappLabel:'رقم واتساب (اختياري)',
+  secEvent:'🎶 تفاصيل الحفل',
+  serviceLabel:'اختر الفقرة *',
+  servicePlaceholder:'-- اختر الفقرة --',
+  dateLabel:'تاريخ الحفل *',
+  timeLabel:'وقت البداية *',
+  locationLabel:'مكان الحفل *',
+  addressLabel:'العنوان التفصيلي',
+  milTitle:'هل الحفل في دار تابع للقوات المسلحة؟',
+  milSubOff:'حدد إذا كان الحفل في دار القوات المسلحة',
+  milSubOn:'سيُضاف 750 جنيه رسوم تصريح الشؤون المعنوية',
+  guestsLabel:'عدد الضيوف المتوقع',
+  durationLabel:'المدة المتوقعة للفقرة',
+  dur1:'20-30 دقيقة',dur2:'30-45 دقيقة',dur3:'45-60 دقيقة',dur4:'أكثر من ساعة',
+  notesLabel:'ملاحظات إضافية',
+  secPay:'💰 طريقة الدفع والعربون',
+  payWarn:'⚠️ مطلوب دفع عربون 50% لتأكيد الحجز',
+  depositLabel:'مطلوب دفع عربون 50% لتأكيد الحجز',
+  depositPlaceholder:'يتم حسابه بعد اختيار الخدمة',
+  payLabel:'اختر طريقة الدفع *',
+  pdInstapay:'💳 تفاصيل InstaPay (حساب وليس محفظة)',
+  pdVodafone:'📱 تفاصيل Vodafone Cash',
+  pdCib:'🏦 تفاصيل CIB Bank',
+  proofLabel:'هل تم دفع العربون؟',
+  proofP:'-- اختر --',proofY:'نعم، تم الدفع',proofN:'سأقوم بالدفع قريباً',
+  refLabel:'رقم العملية أو المرجع (إن وجد)',
+  submitBtn:'📤 إرسال طلب الحجز',
+  totalPriceLabel:'السعر الإجمالي:',
+  ftHours:'⏰ متاحون من السبت إلى الخميس: 10 صباحاً – 8 مساءً',
+  ftCopy:'© 2026 جميع الحقوق محفوظة – فرقة هاشم',
+  ovTitle:'تقريباً!',
+  ovText1:'فتحت نافذة إيميل جديدة بكل التفاصيل جاهزة',
+  ovText2:'كل اللي تعمله هو تضغط "Send" 👆',
+  ovText3:'الرسالة هتوصل على Usamaatiia1@gmail.com',
+  ovBtn:'حجز جديد',
+  copyOk:'تم النسخ ✓',
+  errName:'الاسم مطلوب',errPhone:'رقم الهاتف مطلوب',errService:'اختر فقرة',
+  errDate:'التاريخ مطلوب',errTime:'الوقت مطلوب',errLocation:'المكان مطلوب',errPay:'اختر طريقة الدفع',
+  currency:' جنيه',
+  dabkeGroup:'دبكة هاشم اللبناني',zaffaGroup:'زفة هاشم المصرية',tablaGroup:'طبلة شو',pkgGroup:'الباكدج الكامل - زفة ودبكة',
+  dabke:['6 أفراد - 8,000 جنيه','8 أفراد - 9,000 جنيه','10 أفراد - 10,000 جنيه','12 فرد - 15,000 جنيه'],
+  zaffa:['12-14 فرد - 8,500 جنيه','16 فرد - 9,500 جنيه','18-20 فرد - 10,500 جنيه'],
+  tabla:['Fi Yassin Salam - 8,000 جنيه','Bouda - 6,500 جنيه','Mafia - 4,000 جنيه'],
+  pkg:['6 دبكة + 14 زفة - 15,000 جنيه','8 دبكة + 16 زفة - 20,000 جنيه','10 دبكة + 20 زفة - 25,000 جنيه'],
+  milFee:'(يشمل 750 جنيه رسوم تصريح الشؤون المعنوية)'
+},
+en:{
+  mainTitle:'Hashim Band',
+  mainSubtitle:'Official Booking Form',
+  secCustomer:'👤 Client Information',
+  nameLabel:'Bride / Groom Name *',
+  phoneLabel:'Phone Number *',
+  emailLabel:'Email (optional)',
+  whatsappLabel:'WhatsApp (optional)',
+  secEvent:'🎶 Event Details',
+  serviceLabel:'Choose Performance *',
+  servicePlaceholder:'-- Choose Performance --',
+  dateLabel:'Event Date *',
+  timeLabel:'Start Time *',
+  locationLabel:'Venue *',
+  addressLabel:'Detailed Address',
+  milTitle:'Is the event at a military venue?',
+  milSubOff:'Check if the event is at a military venue',
+  milSubOn:'750 EGP morale affairs permit fee will be added',
+  guestsLabel:'Expected Guests',
+  durationLabel:'Expected Duration',
+  dur1:'20-30 min',dur2:'30-45 min',dur3:'45-60 min',dur4:'1+ hour',
+  notesLabel:'Additional Notes',
+  secPay:'💰 Payment & Deposit',
+  payWarn:'⚠️ 50% deposit required to confirm booking',
+  depositLabel:'50% deposit required to confirm',
+  depositPlaceholder:'Calculated after selection',
+  payLabel:'Choose Payment Method *',
+  pdInstapay:'💳 InstaPay Details (Account, not wallet)',
+  pdVodafone:'📱 Vodafone Cash Details',
+  pdCib:'🏦 CIB Bank Details',
+  proofLabel:'Have you paid the deposit?',
+  proofP:'-- Choose --',proofY:'Yes, paid',proofN:'Will pay soon',
+  refLabel:'Transaction / Reference No. (if any)',
+  submitBtn:'📤 Submit Booking',
+  totalPriceLabel:'Total Price:',
+  ftHours:'⏰ Available Sat – Thu: 10 AM – 8 PM',
+  ftCopy:'© 2026 All Rights Reserved – Hashim Band',
+  ovTitle:'Almost there!',
+  ovText1:'An email window opened with all details ready',
+  ovText2:'Just press "Send" 👆',
+  ovText3:'Message will go to Usamaatiia1@gmail.com',
+  ovBtn:'New Booking',
+  copyOk:'Copied ✓',
+  errName:'Name required',errPhone:'Phone required',errService:'Choose a performance',
+  errDate:'Date required',errTime:'Time required',errLocation:'Venue required',errPay:'Choose payment method',
+  currency:' EGP',
+  dabkeGroup:'Hashim Lebanese Dabke',zaffaGroup:'Hashim Egyptian Zaffa',tablaGroup:'Tabla Show',pkgGroup:'Full Package – Zaffa & Dabke',
+  dabke:['6 people - 8,000 EGP','8 people - 9,000 EGP','10 people - 10,000 EGP','12 people - 15,000 EGP'],
+  zaffa:['12-14 people - 8,500 EGP','16 people - 9,500 EGP','18-20 people - 10,500 EGP'],
+  tabla:['Fi Yassin Salam - 8,000 EGP','Bouda - 6,500 EGP','Mafia - 4,000 EGP'],
+  pkg:['6 Dabke + 14 Zaffa - 15,000 EGP','8 Dabke + 16 Zaffa - 20,000 EGP','10 Dabke + 20 Zaffa - 25,000 EGP'],
+  milFee:'(includes 750 EGP morale affairs permit fee)'
+}
+};
+
+// ── simple text ids → translation key (same name)
+const TEXT_IDS = [
+  'mainTitle','mainSubtitle','secCustomer','nameLabel','phoneLabel','emailLabel','whatsappLabel',
+  'secEvent','serviceLabel','dateLabel','timeLabel','locationLabel','addressLabel',
+  'milTitle','guestsLabel','durationLabel','dur1','dur2','dur3','dur4','notesLabel',
+  'secPay','payWarn','depositLabel','payLabel',
+  'pdInstapay','pdVodafone','pdCib',
+  'proofLabel','proofP','proofY','proofN','refLabel','submitBtn','totalPriceLabel',
+  'ftHours','ftCopy','ovTitle','ovText1','ovText2','ovText3','ovBtn'
+];
+
+function switchLang(l) {
+  lang = l;
+  const isAr = l === 'ar';
+  document.documentElement.setAttribute('dir', isAr ? 'rtl' : 'ltr');
+  document.documentElement.setAttribute('lang', l);
+  document.getElementById('arBtn').classList.toggle('active', isAr);
+  document.getElementById('enBtn').classList.toggle('active', !isAr);
+
+  const tr = i[l];
+  TEXT_IDS.forEach(id => {
+    const el = document.getElementById(id);
+    if (el && tr[id] !== undefined) el.textContent = tr[id];
+  });
+
+  // optgroups
+  document.getElementById('dabkeGroup').label   = tr.dabkeGroup;
+  document.getElementById('zaffaGroup').label   = tr.zaffaGroup;
+  document.getElementById('tablaGroup').label   = tr.tablaGroup;
+  document.getElementById('packageGroup').label = tr.pkgGroup;
+  document.getElementById('servicePlaceholder').textContent = tr.servicePlaceholder;
+
+  // option texts
+  const svc = document.getElementById('service');
+  const gs  = svc.querySelectorAll('optgroup');
+  gs[0].querySelectorAll('option').forEach((o,idx) => o.textContent = tr.dabke[idx]);
+  gs[1].querySelectorAll('option').forEach((o,idx) => o.textContent = tr.zaffa[idx]);
+  gs[2].querySelectorAll('option').forEach((o,idx) => o.textContent = tr.tabla[idx]);
+  gs[3].querySelectorAll('option').forEach((o,idx) => o.textContent = tr.pkg[idx]);
+
+  // military sub text
+  document.getElementById('milSub').textContent = milChecked ? tr.milSubOn : tr.milSubOff;
+
+  // deposit placeholder when nothing selected
+  if (!svc.value) document.getElementById('depositAmount').textContent = tr.depositPlaceholder;
+
+  updatePrice();
+}
+
+// ════════════════════════════════════════════════
+// Military toggle
+// ════════════════════════════════════════════════
+function toggleMil() {
+  milChecked = !milChecked;
+  const box = document.getElementById('milBox');
+  box.classList.toggle('checked', milChecked);
+  document.getElementById('milSub').textContent = milChecked ? i[lang].milSubOn : i[lang].milSubOff;
+  updatePrice();
+}
+
+// ════════════════════════════════════════════════
+// Payment selection
+// ════════════════════════════════════════════════
+function selectPay(id) {
+  // deactivate all
+  ['btnInstapay','btnVodafone','btnCib'].forEach(b => document.getElementById(b).classList.remove('active'));
+  ['detInstapay','detVodafone','detCib'].forEach(d => document.getElementById(d).classList.remove('show'));
+  // activate chosen
+  const btnMap = { instapay:'btnInstapay', vodafone:'btnVodafone', cib:'btnCib' };
+  const detMap = { instapay:'detInstapay', vodafone:'detVodafone', cib:'detCib' };
+  document.getElementById(btnMap[id]).classList.add('active');
+  document.getElementById(detMap[id]).classList.add('show');
+  activePay = id;
+  document.getElementById('payErr').classList.remove('show');
+}
+
+// ════════════════════════════════════════════════
+// Price calc
+// ════════════════════════════════════════════════
+function updatePrice() {
+  const svc = document.getElementById('service');
+  const box = document.getElementById('priceBox');
+  const cur = i[lang].currency;
+  if (svc.value) {
+    const base  = parseInt(svc.options[svc.selectedIndex].dataset.price);
+    const fee   = milChecked ? 750 : 0;
+    const total = base + fee;
+    const dep   = Math.round(total * .5);
+    document.getElementById('totalPrice').textContent    = total.toLocaleString() + cur;
+    document.getElementById('depositAmount').textContent = dep.toLocaleString() + cur;
+    document.getElementById('milFeeNote').textContent    = fee ? i[lang].milFee : '';
+    box.style.display = 'block';
+  } else {
+    box.style.display = 'none';
+    document.getElementById('depositAmount').textContent = i[lang].depositPlaceholder;
+  }
+}
+
+// ════════════════════════════════════════════════
+// Copy
+// ════════════════════════════════════════════════
+function cp(txt) {
+  navigator.clipboard.writeText(txt).then(() => alert(i[lang].copyOk));
+}
+
+// ════════════════════════════════════════════════
+// Validation
+// ════════════════════════════════════════════════
+function clearErr() {
+  document.querySelectorAll('.err').forEach(e => e.classList.remove('show'));
+  document.querySelectorAll('input,select').forEach(e => e.classList.remove('error'));
+}
+function showErr(fId, eId, key) {
+  document.getElementById(fId).classList.add('error');
+  const el = document.getElementById(eId);
+  el.textContent = i[lang][key];
+  el.classList.add('show');
+}
+function validate() {
+  clearErr();
+  let ok = true;
+  if (!document.getElementById('name').value.trim())     { showErr('name','nameErr','errName');         ok=false; }
+  if (!document.getElementById('phone').value.trim())    { showErr('phone','phoneErr','errPhone');      ok=false; }
+  if (!document.getElementById('service').value)         { showErr('service','serviceErr','errService'); ok=false; }
+  if (!document.getElementById('date').value)            { showErr('date','dateErr','errDate');         ok=false; }
+  if (!document.getElementById('time').value)            { showErr('time','timeErr','errTime');         ok=false; }
+  if (!document.getElementById('location').value.trim()) { showErr('location','locationErr','errLocation'); ok=false; }
+  if (!activePay) {
+    const el = document.getElementById('payErr');
+    el.textContent = i[lang].errPay;
+    el.classList.add('show');
+    ok = false;
+  }
+  return ok;
+}
+
+// ════════════════════════════════════════════════
+// Build email body
+// ════════════════════════════════════════════════
+function buildBody() {
+  const v = id => document.getElementById(id).value;
+  const mil   = milChecked ? (lang==='ar'?'نعم (+750 جنيه رسوم)':'Yes (+750 EGP fee)') : (lang==='ar'?'لا':'No');
+  const payNames = { instapay:'InstaPay', vodafone:'Vodafone Cash', cib:'CIB Bank' };
+
+  return [
+    '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━',
+    lang==='ar' ? '   طلب حجز جديد – فرقة هاشم' : '   New Booking – Hashim Band',
+    '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━',
+    '',
+    (lang==='ar'?'👤 الاسم            : ':'👤 Name            : ') + v('name'),
+    (lang==='ar'?'📞 الهاتف           : ':'📞 Phone           : ') + v('phone'),
+    (lang==='ar'?'📧 البريد           : ':'📧 Email           : ') + (v('email')||'—'),
+    (lang==='ar'?'📱 واتساب           : ':'📱 WhatsApp        : ') + (v('whatsapp')||'—'),
+    '',
+    (lang==='ar'?'🎵 الفقرة           : ':'🎵 Performance     : ') + v('service'),
+    (lang==='ar'?'📅 التاريخ          : ':'📅 Date            : ') + v('date'),
+    (lang==='ar'?'🕐 الوقت            : ':'🕐 Time            : ') + v('time'),
+    (lang==='ar'?'📍 المكان           : ':'📍 Venue           : ') + v('location'),
+    (lang==='ar'?'📌 العنوان          : ':'📌 Address         : ') + (v('address')||'—'),
+    (lang==='ar'?'🏛️  القوات المسلحة   : ':'🏛️  Military venue   : ') + mil,
+    (lang==='ar'?'👥 الضيوف           : ':'👥 Guests          : ') + (v('guests')||'—'),
+    (lang==='ar'?'⏱️  المدة            : ':'⏱️  Duration        : ') + v('duration'),
+    '',
+    (lang==='ar'?'📝 ملاحظات:':'📝 Notes:'),
+    v('notes') || '—',
+    '',
+    (lang==='ar'?'💰 طريقة الدفع      : ':'💰 Payment method  : ') + (activePay ? payNames[activePay] : '—'),
+    (lang==='ar'?'✅ العربون           : ':'✅ Deposit         : ') + v('proof'),
+    (lang==='ar'?'🧾 رقم العملية      : ':'🧾 Transaction     : ') + (v('txRef')||'—'),
+    (lang==='ar'?'💲 السعر الإجمالي   : ':'💲 Total Price     : ') + document.getElementById('totalPrice').textContent,
+    (lang==='ar'?'💲 العربون المطلوب   : ':'💲 Deposit Due     : ') + document.getElementById('depositAmount').textContent,
+    '',
+    '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━',
+    '✨ فرقة هاشم – hashemreservation@gmail.com',
+    '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━'
+  ].join('\n');
+}
+
+// ════════════════════════════════════════════════
+// Submit
+// ════════════════════════════════════════════════
+function submitForm() {
+  if (!validate()) return;
+  const subj = encodeURIComponent(
+    (lang==='ar'? 'طلب حجز جديد – فرقة هاشم – ':'New Booking – Hashim Band – ')
+    + document.getElementById('name').value
+  );
+  window.open('mailto:Usamaatiia1@gmail.com?subject='+subj+'&body='+encodeURIComponent(buildBody()), '_blank');
+  document.getElementById('overlay').classList.add('show');
+}
+
+function closeOverlay() {
+  document.getElementById('overlay').classList.remove('show');
+  location.reload();
+}
+
+// ── init
+document.getElementById('date').setAttribute('min', new Date().toISOString().split('T')[0]);
+</script>
+
+</body>
+</html>
